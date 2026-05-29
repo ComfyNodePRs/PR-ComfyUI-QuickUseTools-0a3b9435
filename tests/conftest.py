@@ -4,67 +4,38 @@
 支持在无 ComfyUI 环境下运行离线测试。
 """
 
+import sys
+from pathlib import Path
+from unittest.mock import MagicMock
+
 import pytest
 import torch
-from unittest.mock import MagicMock
-import sys
+
+# 添加项目根目录到 Python 路径
+project_root = Path(__file__).parent.parent
+if str(project_root) not in sys.path:
+    sys.path.insert(0, str(project_root))
 
 
-def pytest_configure(config):
-    """Pytest 初始化钩子
-
-    在测试开始前设置所有必要的 mocks，
-    避免导入时的 ImportError。
-
-    Args:
-        config: pytest 配置对象（保留以符合 hook 签名）
-    """
-    # 访问 config 以消除未使用参数警告
-    _ = config
-    # 继续设置 mocks
-    # Mock nodes 模块（ComfyUI 内置节点）
-    if 'nodes' not in sys.modules:
-        mock_nodes = MagicMock()
-        mock_nodes.MAX_RESOLUTION = 8192
-        sys.modules['nodes'] = mock_nodes
-
-    # Mock comfy 模块（ComfyUI 核心模块）
-    if 'comfy' not in sys.modules:
-        sys.modules['comfy'] = MagicMock()
-        sys.modules['comfy.model_management'] = MagicMock()
-        sys.modules['comfy.sd'] = MagicMock()
-        sys.modules['comfy_extras'] = MagicMock()
-        sys.modules['comfy_extras.nodes_nodes'] = MagicMock()
-
-
-@pytest.fixture(scope="session")
+@pytest.fixture(scope="session", autouse=True)
 def mock_comfy_env():
     """Mock ComfyUI 全局环境用于离线测试
 
     此 fixture 在整个测试会话期间 Mock 掉 ComfyUI 的特定模块，
     使得测试可以在没有 ComfyUI 环境的情况下运行。
     """
-    mocks = {}
-
-    # Mock nodes 模块（ComfyUI 内置节点）
-    mock_nodes = MagicMock()
-    mock_nodes.MAX_RESOLUTION = 8192
-    sys.modules['nodes'] = mock_nodes
-    mocks['nodes'] = mock_nodes
-
     # Mock comfy 模块（ComfyUI 核心模块）
-    mock_comfy = MagicMock()
-    sys.modules['comfy'] = mock_comfy
-    sys.modules['comfy.model_management'] = MagicMock()
-    sys.modules['comfy.sd'] = MagicMock()
-    sys.modules['comfy_extras'] = MagicMock()
-    sys.modules['comfy_extras.nodes_nodes'] = MagicMock()
-    mocks['comfy'] = mock_comfy
+    if "comfy" not in sys.modules:
+        sys.modules["comfy"] = MagicMock()
+        sys.modules["comfy.model_management"] = MagicMock()
+        sys.modules["comfy.sd"] = MagicMock()
+        sys.modules["comfy_extras"] = MagicMock()
+        sys.modules["comfy_extras.nodes_nodes"] = MagicMock()
 
-    yield mocks
+    yield
 
     # 清理：测试结束后移除 mocks
-    for mod in list(mocks.keys()):
+    for mod in ["comfy", "comfy.model_management", "comfy.sd", "comfy_extras", "comfy_extras.nodes_nodes"]:
         if mod in sys.modules:
             del sys.modules[mod]
 
