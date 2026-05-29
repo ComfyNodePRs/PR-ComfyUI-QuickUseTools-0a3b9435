@@ -11,7 +11,7 @@ except ImportError:
     NODE_CLASS_MAPPINGS = {}
     NODE_DISPLAY_NAME_MAPPINGS = {}
 
-__all__ = ['NODE_CLASS_MAPPINGS', 'NODE_DISPLAY_NAME_MAPPINGS']
+__all__ = ["NODE_CLASS_MAPPINGS", "NODE_DISPLAY_NAME_MAPPINGS"]
 
 # 前端扩展目录（可选，如需要可取消注释）
-# WEB_DIRECTORY = "./web/js"
+WEB_DIRECTORY = "./web/js"
