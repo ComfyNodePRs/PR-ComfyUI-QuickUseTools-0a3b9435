@@ -15,7 +15,13 @@ def pytest_configure(config):
 
     在测试开始前设置所有必要的 mocks，
     避免导入时的 ImportError。
+
+    Args:
+        config: pytest 配置对象（保留以符合 hook 签名）
     """
+    # 访问 config 以消除未使用参数警告
+    _ = config
+    # 继续设置 mocks
     # Mock nodes 模块（ComfyUI 内置节点）
     if 'nodes' not in sys.modules:
         mock_nodes = MagicMock()
