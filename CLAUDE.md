@@ -76,8 +76,8 @@ uv run pytest tests/       # 测试
 ```bash
 uv add <package>                    # 添加运行时依赖
 uv add --dev <package>              # 添加开发依赖
-uv pip compile pyproject.toml -o requirements.txt  # 更新 requirements.txt
 ```
+将支持自定义节点运行的最小集写入requirements.txt，依赖版本采用>=写法，选择一个较早的稳定版本号。
 
 ## 重要注意事项
 
@@ -99,5 +99,4 @@ uv pip compile pyproject.toml -o requirements.txt  # 更新 requirements.txt
 | 格式化 | `uv run ruff format .` |
 | 检查 | `uv run ruff check .` |
 | 测试 | `uv run pytest tests/` |
-| 更新 requirements.txt | `uv pip compile pyproject.toml -o requirements.txt` |
 | 安装开发依赖 | `uv sync --dev` |
