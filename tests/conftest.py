@@ -10,6 +10,27 @@ from unittest.mock import MagicMock
 import sys
 
 
+def pytest_configure(config):
+    """Pytest 初始化钩子
+
+    在测试开始前设置所有必要的 mocks，
+    避免导入时的 ImportError。
+    """
+    # Mock nodes 模块（ComfyUI 内置节点）
+    if 'nodes' not in sys.modules:
+        mock_nodes = MagicMock()
+        mock_nodes.MAX_RESOLUTION = 8192
+        sys.modules['nodes'] = mock_nodes
+
+    # Mock comfy 模块（ComfyUI 核心模块）
+    if 'comfy' not in sys.modules:
+        sys.modules['comfy'] = MagicMock()
+        sys.modules['comfy.model_management'] = MagicMock()
+        sys.modules['comfy.sd'] = MagicMock()
+        sys.modules['comfy_extras'] = MagicMock()
+        sys.modules['comfy_extras.nodes_nodes'] = MagicMock()
+
+
 @pytest.fixture(scope="session")
 def mock_comfy_env():
     """Mock ComfyUI 全局环境用于离线测试
